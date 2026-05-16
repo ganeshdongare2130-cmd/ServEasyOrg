@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ServEase — Customer Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --teal: #0d7377;
+  --teal-light: #14a085;
+  --gold: #f0a500;
+  --cream: #faf8f3;
+  --dark: #1a1f2e;
+  --muted: #6b7694;
+  --border: #e4e8f0;
+  --white: #ffffff;
+  --success: #1a8c5b;
+  --danger: #c0392b;
+  --warning: #d97706;
+  --r: 14px;
+  --shadow: 0 4px 24px rgba(13,115,119,0.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Outfit',sans-serif;background:var(--cream);color:var(--dark);min-height:100vh;font-size:15px}
+.screen{display:none;min-height:100vh}
+.screen.active{display:flex}
+
+/* NAV */
+.navbar{background:var(--white);border-bottom:1px solid var(--border);padding:0 2rem;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(13,115,119,0.06)}
+.logo{font-family:'Playfair Display',serif;font-size:1.55rem;color:var(--teal);letter-spacing:-0.3px}
+.logo em{color:var(--gold);font-style:italic}
+.nav-links{display:flex;align-items:center;gap:4px}
+.nav-btn{padding:8px 18px;border-radius:50px;border:none;cursor:pointer;font-family:'Outfit',sans-serif;font-size:13px;font-weight:500;transition:.2s}
+.nav-outline{background:transparent;border:1.5px solid var(--teal);color:var(--teal)}
+.nav-outline:hover{background:var(--teal);color:white}
+.nav-fill{background:var(--gold);color:white;border:none}
+.nav-fill:hover{background:#d4920a}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--teal);color:white;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;cursor:pointer}
+.user-info{display:flex;align-items:center;gap:10px}
+.user-name{font-size:14px;font-weight:500;color:var(--dark)}
+
+/* AUTH */
+.auth-wrap{flex-direction:row;background:linear-gradient(135deg,#0d7377,#14a085)}
+.auth-left{flex:1;display:flex;flex-direction:column;justify-content:center;padding:4rem;color:white}
+.auth-left h1{font-family:'Playfair Display',serif;font-size:2.8rem;line-height:1.2;margin-bottom:1.2rem;color:white}
+.auth-left p{opacity:.85;line-height:1.7;max-width:370px;font-size:15px}
+.feats{margin-top:2.5rem;display:flex;flex-direction:column;gap:12px}
+.feat{display:flex;align-items:center;gap:10px;font-size:14px;opacity:.9}
+.feat-ic{width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.auth-panel{width:460px;background:var(--white);display:flex;flex-direction:column;justify-content:center;padding:3rem;overflow-y:auto}
+.auth-panel h2{font-family:'Playfair Display',serif;font-size:1.9rem;color:var(--teal);margin-bottom:.4rem}
+.auth-panel p.sub{color:var(--muted);font-size:13px;margin-bottom:1.8rem}
+.form-group{margin-bottom:1.1rem}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:5px;letter-spacing:.4px;text-transform:uppercase}
+input,select,textarea{width:100%;padding:10px 13px;border:1.5px solid var(--border);border-radius:10px;font-family:'Outfit',sans-serif;font-size:14px;color:var(--dark);background:var(--white);transition:.2s;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(13,115,119,.10)}
+input.err{border-color:var(--danger)}
+.err-msg{font-size:11px;color:var(--danger);margin-top:3px;display:none}
+.err-msg.show{display:block}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 26px;border-radius:50px;border:none;cursor:pointer;font-family:'Outfit',sans-serif;font-size:14px;font-weight:500;transition:.2s}
+.btn-primary{background:var(--teal);color:white;width:100%;margin-top:.5rem}
+.btn-primary:hover{background:var(--teal-light);transform:translateY(-1px);box-shadow:0 4px 16px rgba(13,115,119,.25)}
+.btn-gold{background:var(--gold);color:white}
+.btn-gold:hover{background:#d4920a}
+.btn-ghost{background:white;border:1.5px solid var(--border);color:var(--dark)}
+.btn-ghost:hover{border-color:var(--teal);color:var(--teal)}
+.btn-sm{padding:7px 16px;font-size:13px}
+.auth-sw{text-align:center;margin-top:1.4rem;font-size:13px;color:var(--muted)}
+.auth-sw a{color:var(--gold);font-weight:600;cursor:pointer;text-decoration:none}
+.demo-box{margin-top:1rem;padding:11px 14px;background:#eef8f7;border-radius:9px;font-size:12px;color:#065f5c;border:1px solid #b2dcd9}
+
+/* DASHBOARD */
+.dashboard-wrap{flex-direction:column}
+.main{flex:1;padding:2.2rem 2rem;max-width:1180px;margin:0 auto;width:100%}
+.hero{background:linear-gradient(135deg,var(--teal),var(--teal-light));border-radius:20px;padding:2.8rem;color:white;margin-bottom:2.5rem;display:flex;justify-content:space-between;align-items:center;overflow:hidden;position:relative}
+.hero::after{content:'';position:absolute;right:-80px;bottom:-80px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,0.05);pointer-events:none}
+.hero h2{font-family:'Playfair Display',serif;font-size:1.9rem;margin-bottom:.7rem;color:white}
+.hero p{opacity:.82;font-size:14px;max-width:360px;line-height:1.6}
+.hero-cta{display:flex;gap:10px;margin-top:1.4rem;flex-wrap:wrap}
+.hero-stat{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.18);border-radius:14px;padding:14px 20px;text-align:center;min-width:130px}
+.stat-n{font-size:1.9rem;font-weight:600}
+.stat-l{font-size:11px;opacity:.72;margin-top:2px}
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.3rem}
+.sec-head h3{font-family:'Playfair Display',serif;font-size:1.4rem;color:var(--teal)}
+.sec-head a{font-size:13px;color:var(--gold);font-weight:600;cursor:pointer;text-decoration:none}
+
+/* SERVICE CARDS */
+.svc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:1.1rem;margin-bottom:2.5rem}
+.svc-card{background:var(--white);border:1.5px solid var(--border);border-radius:16px;padding:1.4rem;cursor:pointer;transition:.22s;position:relative}
+.svc-card:hover{border-color:var(--teal);transform:translateY(-3px);box-shadow:var(--shadow)}
+.svc-card.sel{border-color:var(--gold);background:#fffbf2}
+.svc-ic{width:50px;height:50px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:25px;margin-bottom:.9rem}
+.svc-nm{font-weight:600;font-size:14px;margin-bottom:3px}
+.svc-pr{font-size:12px;color:var(--muted)}
+.svc-pop{position:absolute;top:11px;right:11px;background:var(--gold);color:white;font-size:10px;font-weight:600;padding:3px 8px;border-radius:50px}
+
+/* TABLE */
+.table-wrap{background:white;border-radius:16px;border:1px solid var(--border);overflow:hidden;margin-bottom:2.5rem}
+table{width:100%;border-collapse:collapse}
+th{background:#f5f7fb;padding:12px 15px;text-align:left;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;border-bottom:1px solid var(--border)}
+td{padding:13px 15px;font-size:14px;border-bottom:1px solid var(--border);color:var(--dark)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafbff}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 11px;border-radius:50px;font-size:11px;font-weight:600}
+.badge-pending{background:#fef3e2;color:var(--warning)}
+.badge-confirmed{background:#dbeafe;color:#1a5fa8}
+.badge-completed{background:#d1fae5;color:var(--success)}
+.badge-cancelled{background:#fee2e2;color:var(--danger)}
+.empty{text-align:center;padding:2.5rem;color:var(--muted)}
+.empty .ei{font-size:40px;opacity:.35;margin-bottom:.8rem}
+
+/* TABS */
+.tabs{display:flex;gap:0;background:#f0f2f8;border-radius:10px;padding:4px;margin-bottom:1.8rem;width:fit-content}
+.tab{padding:8px 18px;border-radius:7px;border:none;cursor:pointer;font-family:'Outfit',sans-serif;font-size:13px;font-weight:500;color:var(--muted);background:transparent;transition:.2s}
+.tab.active{background:white;color:var(--teal);box-shadow:0 2px 8px rgba(13,115,119,.10)}
+
+/* PROFILE */
+.prof-grid{display:grid;grid-template-columns:270px 1fr;gap:1.8rem}
+.prof-card{background:white;border:1px solid var(--border);border-radius:16px;padding:1.8rem;text-align:center;height:fit-content}
+.prof-av{width:78px;height:78px;border-radius:50%;background:var(--teal);color:white;display:flex;align-items:center;justify-content:center;font-size:1.9rem;font-weight:600;margin:0 auto .9rem}
+.prof-nm{font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--teal)}
+.prof-em{font-size:12px;color:var(--muted);margin-top:3px}
+.prof-meta{margin-top:1.3rem;display:flex;flex-direction:column;gap:9px;text-align:left}
+.meta-i{display:flex;gap:7px;font-size:13px;color:var(--muted);align-items:center}
+.info-card{background:white;border:1px solid var(--border);border-radius:16px;padding:1.8rem;margin-bottom:1.3rem}
+.info-card h4{font-family:'Playfair Display',serif;font-size:1.15rem;color:var(--teal);margin-bottom:1.3rem}
+.divider{height:1px;background:var(--border);margin:1.3rem 0}
+.page-title{font-family:'Playfair Display',serif;font-size:1.9rem;color:var(--teal);margin-bottom:.4rem}
+.page-sub{color:var(--muted);font-size:14px;margin-bottom:1.8rem}
+
+/* MODAL */
+.modal-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.42);z-index:500;justify-content:center;align-items:center}
+.modal-ov.open{display:flex}
+.modal{background:white;border-radius:20px;width:92%;max-width:540px;max-height:90vh;overflow-y:auto;padding:2.3rem;box-shadow:0 20px 60px rgba(0,0,0,.2);animation:up .3s ease}
+@keyframes up{from{transform:translateY(28px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-hd{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.4rem}
+.modal-hd h3{font-family:'Playfair Display',serif;font-size:1.55rem;color:var(--teal)}
+.close-btn{background:#f0f2f8;border:none;cursor:pointer;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;color:var(--muted);transition:.2s}
+.close-btn:hover{background:var(--border)}
+.sum-box{background:var(--cream);border-radius:11px;padding:.9rem 1.1rem;margin-bottom:1.3rem;display:flex;gap:13px;align-items:center}
+.sum-ic{font-size:30px}
+.s-nm{font-weight:600;font-size:15px}
+.s-pr{font-size:12px;color:var(--muted);margin-top:2px}
+.total-row{background:var(--cream);border-radius:10px;padding:12px 15px;margin-bottom:.9rem;display:flex;justify-content:space-between;align-items:center}
+.total-row span:first-child{font-size:13px;color:var(--muted)}
+.total-row span:last-child{font-size:17px;font-weight:600;color:var(--teal)}
+
+/* PASS STRENGTH */
+.str-bar{height:3px;border-radius:2px;margin-top:5px;transition:.3s;background:var(--border)}
+.str-bar.weak{background:linear-gradient(to right,var(--danger) 33%,var(--border) 33%)}
+.str-bar.med{background:linear-gradient(to right,var(--warning) 66%,var(--border) 66%)}
+.str-bar.strong{background:var(--success)}
+.pass-hint{font-size:11px;color:var(--muted);margin-top:4px}
+
+/* TOAST */
+#toast{position:fixed;top:76px;right:22px;z-index:9999;padding:13px 18px;border-radius:10px;font-size:13px;font-weight:500;box-shadow:0 8px 30px rgba(0,0,0,.15);transition:.3s;display:none;max-width:320px}
+#toast.success{background:#d1fae5;color:var(--success);border:1px solid #6ee7b7}
+#toast.error-toast{background:#fee2e2;color:var(--danger);border:1px solid #fca5a5}
+#toast.info{background:#dbeafe;color:#1a5fa8;border:1px solid #93c5fd}
+
+@media(max-width:860px){.auth-left{display:none}.auth-panel{width:100%}.hero{flex-direction:column;gap:1.2rem}.prof-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+
+<!-- LOGIN -->
+<div class="screen auth-wrap active" id="scr-login">
+  <div class="auth-left">
+    <h1>Your home,<br><em>perfectly</em><br>maintained.</h1>
+    <p>Book trusted professionals for any home service — fast, reliable, and satisfaction guaranteed.</p>
+    <div class="feats">
+      <div class="feat"><div class="feat-ic">🔧</div>Expert electricians, plumbers & more</div>
+      <div class="feat"><div class="feat-ic">⚡</div>Same-day & scheduled bookings</div>
+      <div class="feat"><div class="feat-ic">🛡️</div>Vetted, insured professionals</div>
+      <div class="feat"><div class="feat-ic">⭐</div>4.9/5 avg customer rating</div>
+    </div>
+  </div>
+  <div class="auth-panel">
+    <h2>Welcome back</h2>
+    <p class="sub">Sign in to manage your bookings</p>
+    <form onsubmit="doLogin(event)">
+      <div class="form-group">
+        <label>Email address</label>
+        <input type="email" id="l-email" placeholder="you@example.com">
+        <div class="err-msg" id="l-email-err">Valid email required.</div>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="l-pass" placeholder="••••••••">
+        <div class="err-msg" id="l-pass-err">Password is required.</div>
+      </div>
+      <div style="text-align:right;margin-bottom:.9rem"><a style="font-size:12px;color:var(--gold);cursor:pointer;font-weight:600">Forgot password?</a></div>
+      <button class="btn btn-primary" type="submit">Sign In</button>
+    </form>
+    <div class="auth-sw">No account? <a onclick="show('scr-register')">Create one free</a></div>
+    <div class="demo-box"><strong>Demo:</strong> <code>demo@serveease.com</code> / <code>Demo@1234</code></div>
+  </div>
+</div>
+
+<!-- REGISTER -->
+<div class="screen auth-wrap" id="scr-register">
+  <div class="auth-left">
+    <h1>Join thousands of<br>happy homeowners.</h1>
+    <p>Create your account in under 2 minutes and get your first booking discounted.</p>
+    <div class="feats">
+      <div class="feat"><div class="feat-ic">🏠</div>Manage all bookings in one place</div>
+      <div class="feat"><div class="feat-ic">📱</div>Real-time status updates</div>
+      <div class="feat"><div class="feat-ic">💳</div>Secure, hassle-free payments</div>
+      <div class="feat"><div class="feat-ic">🔁</div>Easy rebooking & history</div>
+    </div>
+  </div>
+  <div class="auth-panel">
+    <h2>Create account</h2>
+    <p class="sub">It's free — no credit card needed</p>
+    <form onsubmit="doRegister(event)">
+      <div class="form-row">
+        <div class="form-group"><label>First name</label><input type="text" id="r-fn" placeholder="Jane"><div class="err-msg" id="r-fn-e">Required.</div></div>
+        <div class="form-group"><label>Last name</label><input type="text" id="r-ln" placeholder="Smith"><div class="err-msg" id="r-ln-e">Required.</div></div>
+      </div>
+      <div class="form-group"><label>Email</label><input type="email" id="r-em" placeholder="you@example.com"><div class="err-msg" id="r-em-e">Valid email required.</div></div>
+      <div class="form-group"><label>Phone</label><input type="tel" id="r-ph" placeholder="+91 98765 43210"><div class="err-msg" id="r-ph-e">Valid phone required.</div></div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="r-pw" placeholder="Min. 8 characters" oninput="checkStr(this.value)">
+        <div class="str-bar" id="str-bar"></div>
+        <div class="pass-hint" id="pw-hint">Use 8+ characters with uppercase, number & symbol.</div>
+        <div class="err-msg" id="r-pw-e">Min. 8 characters required.</div>
+      </div>
+      <div class="form-group"><label>Confirm password</label><input type="password" id="r-pw2" placeholder="Re-enter"><div class="err-msg" id="r-pw2-e">Passwords don't match.</div></div>
+      <button class="btn btn-primary" type="submit">Create Account</button>
+    </form>
+    <div class="auth-sw">Already registered? <a onclick="show('scr-login')">Sign in</a></div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="screen dashboard-wrap" id="scr-dash">
+  <nav class="navbar">
+    <div class="logo">Serv<em>Ease</em> <span style="font-size:11px;color:var(--muted);font-family:'Outfit';font-weight:400;margin-left:6px;border:1px solid var(--border);padding:2px 8px;border-radius:50px">Customer</span></div>
+    <div class="nav-links">
+      <button class="nav-btn nav-outline" onclick="goTab('home')">Home</button>
+      <button class="nav-btn nav-outline" onclick="goTab('bookings')">My Bookings</button>
+      <button class="nav-btn nav-outline" onclick="goTab('profile')">Profile</button>
+    </div>
+    <div class="user-info">
+      <span class="user-name" id="nav-name"></span>
+      <div class="avatar" id="nav-av" onclick="goTab('profile')"></div>
+      <button class="nav-btn nav-outline btn-sm" onclick="doLogout()" style="font-size:12px">Sign out</button>
+    </div>
+  </nav>
+
+  <!-- HOME -->
+  <div class="main" id="tab-home">
+    <div class="hero">
+      <div>
+        <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.12);padding:5px 13px;border-radius:50px;font-size:12px;margin-bottom:.9rem;border:1px solid rgba(255,255,255,0.2)">✦ &nbsp;Trusted by 50,000+ homeowners</div>
+        <h2>Hello, <span id="hero-nm">there</span>! 👋</h2>
+        <p>What can we fix for you today? Browse services and book in under 2 minutes.</p>
+        <div class="hero-cta">
+          <button class="btn btn-gold" onclick="document.getElementById('svc-anchor').scrollIntoView({behavior:'smooth'})">Book a Service</button>
+          <button class="btn btn-ghost" onclick="goTab('bookings')" style="color:white;border-color:rgba(255,255,255,0.35)">View Bookings</button>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;position:relative">
+        <div class="hero-stat"><div class="stat-n" id="stat-n">0</div><div class="stat-l">Your Bookings</div></div>
+        <div class="hero-stat"><div class="stat-n">4.9★</div><div class="stat-l">Avg. Rating</div></div>
+      </div>
+    </div>
+
+    <div id="svc-anchor">
+      <div class="sec-head"><h3>Our Services</h3><span style="background:#e0f5f4;color:var(--teal);font-size:12px;font-weight:600;padding:4px 12px;border-radius:50px">10 Categories</span></div>
+      <div class="svc-grid" id="svc-grid"></div>
+    </div>
+
+    <div class="sec-head" style="margin-top:1.5rem"><h3>Recent Bookings</h3><a onclick="goTab('bookings')">View all →</a></div>
+    <div class="table-wrap">
+      <div class="empty" id="rec-empty"><div class="ei">📋</div><p>No bookings yet. Book your first service above!</p></div>
+      <table id="rec-table" style="display:none">
+        <thead><tr><th>Service</th><th>Date</th><th>Time</th><th>Status</th><th>Amount</th></tr></thead>
+        <tbody id="rec-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- BOOKINGS -->
+  <div class="main" id="tab-bookings" style="display:none">
+    <div class="page-title">My Bookings</div>
+    <div class="page-sub">Track and manage all your service appointments</div>
+    <div class="tabs">
+      <button class="tab active" onclick="filterBk('all',this)">All</button>
+      <button class="tab" onclick="filterBk('pending',this)">Pending</button>
+      <button class="tab" onclick="filterBk('confirmed',this)">Confirmed</button>
+      <button class="tab" onclick="filterBk('completed',this)">Completed</button>
+      <button class="tab" onclick="filterBk('cancelled',this)">Cancelled</button>
+    </div>
+    <div class="table-wrap">
+      <div class="empty" id="bk-empty" style="display:none"><div class="ei">📭</div><p>No bookings here.</p></div>
+      <table>
+        <thead><tr><th>Service</th><th>Date</th><th>Time</th><th>Address</th><th>Status</th><th>Amount</th><th>Action</th></tr></thead>
+        <tbody id="bk-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- PROFILE -->
+  <div class="main" id="tab-profile" style="display:none">
+    <div class="page-title">My Profile</div>
+    <div class="page-sub">Manage your account information</div>
+    <div class="prof-grid">
+      <div class="prof-card">
+        <div class="prof-av" id="prof-av"></div>
+        <div class="prof-nm" id="prof-nm"></div>
+        <div class="prof-em" id="prof-em"></div>
+        <div class="prof-meta">
+          <div class="meta-i">📞 <span id="prof-ph"></span></div>
+          <div class="meta-i">📅 <span id="prof-joined"></span></div>
+          <div class="meta-i">🔖 <span id="prof-bk-count"></span></div>
+        </div>
+      </div>
+      <div>
+        <div class="info-card">
+          <h4>Edit Profile</h4>
+          <form onsubmit="saveProfile(event)">
+            <div class="form-row">
+              <div class="form-group"><label>First name</label><input type="text" id="ef-fn"></div>
+              <div class="form-group"><label>Last name</label><input type="text" id="ef-ln"></div>
+            </div>
+            <div class="form-group"><label>Email</label><input type="email" id="ef-em"></div>
+            <div class="form-group"><label>Phone</label><input type="tel" id="ef-ph"></div>
+            <div class="form-group"><label>Address</label><input type="text" id="ef-addr" placeholder="Your home address"></div>
+            <button type="submit" class="btn btn-primary" style="width:auto;padding:10px 26px">Save Changes</button>
+          </form>
+        </div>
+        <div class="info-card">
+          <h4>Change Password</h4>
+          <form onsubmit="changePw(event)">
+            <div class="form-group"><label>Current password</label><input type="password" id="cp-c"><div class="err-msg" id="cp-c-e">Incorrect password.</div></div>
+            <div class="form-group"><label>New password</label><input type="password" id="cp-n"><div class="err-msg" id="cp-n-e">Min. 8 chars required.</div></div>
+            <div class="form-group"><label>Confirm new password</label><input type="password" id="cp-cf"><div class="err-msg" id="cp-cf-e">Passwords don't match.</div></div>
+            <button type="submit" class="btn btn-primary" style="width:auto;padding:10px 26px">Update Password</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BOOKING MODAL -->
+<div class="modal-ov" id="bk-modal">
+  <div class="modal">
+    <div class="modal-hd">
+      <h3>Book Service</h3>
+      <button class="close-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div class="sum-box">
+      <div class="sum-ic" id="m-ic"></div>
+      <div><div class="s-nm" id="m-nm"></div><div class="s-pr" id="m-pr"></div></div>
+    </div>
+    <form onsubmit="submitBk(event)">
+      <div class="form-row">
+        <div class="form-group"><label>Preferred date</label><input type="date" id="b-dt"><div class="err-msg" id="b-dt-e">Select a date.</div></div>
+        <div class="form-group"><label>Preferred time</label>
+          <select id="b-tm"><option value="">Select time</option><option>08:00 AM</option><option>09:00 AM</option><option>10:00 AM</option><option>11:00 AM</option><option>12:00 PM</option><option>01:00 PM</option><option>02:00 PM</option><option>03:00 PM</option><option>04:00 PM</option><option>05:00 PM</option><option>06:00 PM</option></select>
+          <div class="err-msg" id="b-tm-e">Select a time.</div>
+        </div>
+      </div>
+      <div class="form-group"><label>Service address</label><input type="text" id="b-addr" placeholder="Street, City, State"><div class="err-msg" id="b-addr-e">Address required.</div></div>
+      <div class="form-group"><label>Problem description</label><textarea id="b-desc" rows="3" placeholder="Describe what needs to be done..."></textarea><div class="err-msg" id="b-desc-e">Description required.</div></div>
+      <div class="form-group"><label>Urgency</label>
+        <select id="b-urg" onchange="updateTotal()">
+          <option value="normal">Normal (within 3 days)</option>
+          <option value="urgent">Urgent (same day / next day) +₹150</option>
+          <option value="scheduled">Scheduled (pick exact date)</option>
+        </select>
+      </div>
+      <div class="total-row"><span>Estimated total</span><span id="m-total"></span></div>
+      <button type="submit" class="btn btn-gold" style="width:100%;padding:13px">Confirm Booking →</button>
+    </form>
+  </div>
+</div>
+
+<script>
+
+let cu = null;
+let bookings = JSON.parse(localStorage.getItem('se_bookings') || '[]');
+let selectedService = null;
+
+const API = "http://127.0.0.1:5000";
+
+const SVCS = [
+  {id:'s1',name:'Electrical',icon:'⚡',color:'#fff3e0',basePrice:499,desc:'Wiring, repairs, installations',popular:true},
+  {id:'s2',name:'Plumbing',icon:'🔧',color:'#e3f2fd',basePrice:399,desc:'Pipes, leaks, fixtures'},
+  {id:'s3',name:'Carpentry',icon:'🪵',color:'#efebe9',basePrice:549,desc:'Furniture, doors, windows'},
+  {id:'s4',name:'Painting',icon:'🎨',color:'#fce4ec',basePrice:1299,desc:'Interior & exterior',popular:true},
+  {id:'s5',name:'Cleaning',icon:'🧹',color:'#e8f5e9',basePrice:699,desc:'Deep clean & sanitization'},
+  {id:'s6',name:'AC Repair',icon:'❄️',color:'#e0f7fa',basePrice:599,desc:'Service, gas refill, repair'},
+  {id:'s7',name:'Pest Control',icon:'🐜',color:'#f3e5f5',basePrice:799,desc:'Residential treatment'},
+  {id:'s8',name:'Appliance',icon:'🫙',color:'#fffde7',basePrice:449,desc:'Washing machine, fridge'},
+  {id:'s9',name:'Security',icon:'🔒',color:'#e8eaf6',basePrice:899,desc:'CCTV, alarms, locks'},
+  {id:'s10',name:'Landscaping',icon:'🌿',color:'#f1f8e9',basePrice:999,desc:'Garden, lawn, outdoor'},
+];
+
+function saveBookings(){
+  localStorage.setItem("se_bookings", JSON.stringify(bookings));
+}
+
+function show(id){
+
+  document.querySelectorAll('.screen').forEach(s=>{
+    s.classList.remove('active');
+  });
+
+  document.getElementById(id).classList.add('active');
+}
+
+function isEmail(v){
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+}
+
+function isPhone(v){
+  return /^\+?[\d\s\-()\\.]{10,}$/.test(v);
+}
+
+function setE(id,v){
+  const el=document.getElementById(id);
+  if(el) el.classList.toggle('show',v);
+}
+
+function markI(id,e){
+  const el=document.getElementById(id);
+  if(el) el.classList.toggle('err',e);
+}
+
+function toast(msg,type='success'){
+
+  const t=document.getElementById('toast');
+
+  t.textContent=msg;
+
+  t.className = "";
+
+  if(type === "error"){
+    t.classList.add("error-toast");
+  }else{
+    t.classList.add(type);
+  }
+
+  t.style.display='block';
+
+  setTimeout(()=>{
+    t.style.display='none';
+  },3000);
+}
+
+/* PASSWORD STRENGTH */
+
+function checkStr(v){
+
+  const bar = document.getElementById("str-bar");
+  const hint = document.getElementById("pw-hint");
+
+  if(v.length < 6){
+    bar.className = "str-bar weak";
+    hint.textContent = "Weak password";
+  }
+  else if(v.length < 8){
+    bar.className = "str-bar med";
+    hint.textContent = "Medium password";
+  }
+  else{
+    bar.className = "str-bar strong";
+    hint.textContent = "Strong password";
+  }
+}
+
+/* LOGIN */
+
+async function doLogin(e){
+
+  e.preventDefault();
+
+  const em=document.getElementById('l-email').value.trim();
+  const pw=document.getElementById('l-pass').value;
+
+  let ok=true;
+
+  if(!isEmail(em)){
+    setE('l-email-err',true);
+    markI('l-email',true);
+    ok=false;
+  }else{
+    setE('l-email-err',false);
+    markI('l-email',false);
+  }
+
+  if(!pw){
+    setE('l-pass-err',true);
+    markI('l-pass',true);
+    ok=false;
+  }else{
+    setE('l-pass-err',false);
+    markI('l-pass',false);
+  }
+
+  if(!ok) return;
+
+  try{
+
+    const response = await fetch(API + "/login-user",{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json"
+      },
+      body:JSON.stringify({
+        email: em,
+        password: pw
+      })
+    });
+
+    const data = await response.json();
+
+    if(response.ok){
+
+      cu = data.user;
+
+      localStorage.setItem(
+        "se_current",
+        JSON.stringify(cu)
+      );
+
+      initDash();
+
+      show('scr-dash');
+
+      toast("Login Successful 🎉");
+
+    }else{
+      toast(data.error || "Login Failed","error");
+    }
+
+  }catch(error){
+
+    console.log(error);
+
+    toast("Backend Connection Failed","error");
+  }
+}
+
+/* REGISTER */
+
+async function doRegister(e){
+
+  e.preventDefault();
+
+  const fn=document.getElementById('r-fn').value.trim();
+  const ln=document.getElementById('r-ln').value.trim();
+  const em=document.getElementById('r-em').value.trim();
+  const ph=document.getElementById('r-ph').value.trim();
+  const pw=document.getElementById('r-pw').value;
+  const pw2=document.getElementById('r-pw2').value;
+
+  let ok=true;
+
+  [[fn,!fn,'r-fn','r-fn-e'],
+  [ln,!ln,'r-ln','r-ln-e'],
+  [em,!isEmail(em),'r-em','r-em-e'],
+  [ph,!isPhone(ph),'r-ph','r-ph-e'],
+  [pw,pw.length<8,'r-pw','r-pw-e'],
+  [pw2,pw!==pw2,'r-pw2','r-pw2-e']]
+
+  .forEach(([,err,inp,eid])=>{
+
+    setE(eid,err);
+    markI(inp,err);
+
+    if(err) ok=false;
+  });
+
+  if(!ok) return;
+
+  try{
+
+    const response = await fetch(API + "/register-user",{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json"
+      },
+      body:JSON.stringify({
+        name: fn + " " + ln,
+        email: em,
+        phone: ph,
+        password: pw
+      })
+    });
+
+    const data = await response.json();
+
+    if(response.ok){
+
+      toast("Account Created Successfully 🎉");
+
+      e.target.reset();
+
+      show('scr-login');
+
+    }else{
+
+      toast(data.error || "Registration Failed","error");
+    }
+
+  }catch(error){
+
+    console.log(error);
+
+    toast("Backend Connection Failed","error");
+  }
+}
+
+/* LOGOUT */
+
+function doLogout(){
+
+  cu = null;
+
+  localStorage.removeItem("se_current");
+
+  show('scr-login');
+
+  toast("Signed out","info");
+}
+
+/* DASHBOARD */
+
+function initDash(){
+
+  if(!cu) return;
+
+  let names = cu.name.split(" ");
+
+  let first = names[0] || "";
+  let last = names[1] || "";
+
+  document.getElementById('nav-name').textContent = first;
+
+  document.getElementById('nav-av').textContent =
+    (first.charAt(0) + last.charAt(0)).toUpperCase();
+
+  document.getElementById('hero-nm').textContent = first;
+
+  goTab('home');
+}
+
+function goTab(t){
+
+  ['home','bookings','profile'].forEach(x=>{
+
+    document.getElementById('tab-'+x).style.display =
+      x===t ? 'block' : 'none';
+  });
+
+  if(t==='home'){
+    renderSvcs();
+    renderRecent();
+    updateStatN();
+  }
+
+  if(t==='bookings'){
+    renderBkTable('all');
+  }
+
+  if(t==='profile'){
+    renderProfile();
+  }
+}
+
+/* SERVICES */
+
+function renderSvcs(){
+
+  document.getElementById('svc-grid').innerHTML = SVCS.map(s=>`
+
+    <div class="svc-card"
+      id="sc-${s.id}"
+      onclick="pickSvc('${s.id}')">
+
+      ${s.popular
+        ? '<div class="svc-pop">Popular</div>'
+        : ''}
+
+      <div class="svc-ic"
+        style="background:${s.color}">
+        ${s.icon}
+      </div>
+
+      <div class="svc-nm">${s.name}</div>
+
+      <div class="svc-pr">
+        From ₹${s.basePrice}
+      </div>
+
+    </div>
+
+  `).join('');
+}
+
+/* PICK SERVICE */
+
+function pickSvc(id){
+
+  selectedService = SVCS.find(s => s.id === id);
+
+  if(!selectedService) return;
+
+  document.getElementById("m-ic").textContent =
+    selectedService.icon;
+
+  document.getElementById("m-nm").textContent =
+    selectedService.name;
+
+  document.getElementById("m-pr").textContent =
+    selectedService.desc;
+
+  document.getElementById("m-total").textContent =
+    "₹" + selectedService.basePrice;
+
+  document.getElementById("bk-modal")
+    .classList.add("open");
+}
+
+/* CLOSE MODAL */
+
+function closeModal(){
+
+  document.getElementById("bk-modal")
+    .classList.remove("open");
+}
+
+/* UPDATE TOTAL */
+
+function updateTotal(){
+
+  if(!selectedService) return;
+
+  let total = selectedService.basePrice;
+
+  const urg = document.getElementById("b-urg").value;
+
+  if(urg === "urgent"){
+    total += 150;
+  }
+
+  document.getElementById("m-total")
+    .textContent = "₹" + total;
+}
+
+/* SUBMIT BOOKING */
+
+function submitBk(e){
+
+  e.preventDefault();
+
+  const dt = document.getElementById("b-dt").value;
+  const tm = document.getElementById("b-tm").value;
+  const addr = document.getElementById("b-addr").value.trim();
+  const desc = document.getElementById("b-desc").value.trim();
+  const urg = document.getElementById("b-urg").value;
+
+  let ok = true;
+
+  if(!dt){
+    setE("b-dt-e",true);
+    ok=false;
+  }else{
+    setE("b-dt-e",false);
+  }
+
+  if(!tm){
+    setE("b-tm-e",true);
+    ok=false;
+  }else{
+    setE("b-tm-e",false);
+  }
+
+  if(!addr){
+    setE("b-addr-e",true);
+    ok=false;
+  }else{
+    setE("b-addr-e",false);
+  }
+
+  if(!desc){
+    setE("b-desc-e",true);
+    ok=false;
+  }else{
+    setE("b-desc-e",false);
+  }
+
+  if(!ok) return;
+
+  let total = selectedService.basePrice;
+
+  if(urg === "urgent"){
+    total += 150;
+  }
+
+  const bk = {
+    id: Date.now(),
+    user: cu.email,
+    service: selectedService.name,
+    icon: selectedService.icon,
+    date: dt,
+    time: tm,
+    address: addr,
+    description: desc,
+    urgency: urg,
+    amount: total,
+    status: "pending"
+  };
+
+  bookings.unshift(bk);
+
+  saveBookings();
+
+  closeModal();
+
+  renderRecent();
+
+  renderBkTable("all");
+
+  updateStatN();
+
+  e.target.reset();
+
+  toast("Booking Confirmed 🎉");
+}
+
+/* RECENT BOOKINGS */
+
+function renderRecent(){
+
+  const tbody = document.getElementById("rec-tbody");
+
+  const table = document.getElementById("rec-table");
+
+  const empty = document.getElementById("rec-empty");
+
+  const myBookings = bookings.filter(
+    b => b.user === cu.email
+  );
+
+  if(myBookings.length === 0){
+
+    table.style.display = "none";
+    empty.style.display = "block";
+
+    return;
+  }
+
+  empty.style.display = "none";
+  table.style.display = "table";
+
+  tbody.innerHTML = myBookings.slice(0,5).map(b=>`
+
+    <tr>
+      <td>${b.icon} ${b.service}</td>
+      <td>${b.date}</td>
+      <td>${b.time}</td>
+      <td>
+        <span class="badge badge-${b.status}">
+          ${b.status}
+        </span>
+      </td>
+      <td>₹${b.amount}</td>
+    </tr>
+
+  `).join('');
+}
+
+/* BOOKINGS TABLE */
+
+function renderBkTable(filter='all'){
+
+  const tbody = document.getElementById("bk-tbody");
+
+  const empty = document.getElementById("bk-empty");
+
+  let myBookings = bookings.filter(
+    b => b.user === cu.email
+  );
+
+  if(filter !== 'all'){
+    myBookings = myBookings.filter(
+      b => b.status === filter
+    );
+  }
+
+  if(myBookings.length === 0){
+
+    tbody.innerHTML = "";
+
+    empty.style.display = "block";
+
+    return;
+  }
+
+  empty.style.display = "none";
+
+  tbody.innerHTML = myBookings.map(b=>`
+
+    <tr>
+      <td>${b.icon} ${b.service}</td>
+      <td>${b.date}</td>
+      <td>${b.time}</td>
+      <td>${b.address}</td>
+      <td>
+        <span class="badge badge-${b.status}">
+          ${b.status}
+        </span>
+      </td>
+      <td>₹${b.amount}</td>
+      <td>
+        ${
+          b.status !== "cancelled"
+          ?
+          `<button class="btn btn-sm btn-ghost"
+            onclick="cancelBk(${b.id})">
+            Cancel
+          </button>`
+          :
+          '-'
+        }
+      </td>
+    </tr>
+
+  `).join('');
+}
+
+/* FILTER BOOKINGS */
+
+function filterBk(type,btn){
+
+  document.querySelectorAll(".tab")
+    .forEach(t=>t.classList.remove("active"));
+
+  btn.classList.add("active");
+
+  renderBkTable(type);
+}
+
+/* CANCEL BOOKING */
+
+function cancelBk(id){
+
+  bookings = bookings.map(b=>{
+
+    if(b.id === id){
+      b.status = "cancelled";
+    }
+
+    return b;
+  });
+
+  saveBookings();
+
+  renderBkTable("all");
+
+  renderRecent();
+
+  updateStatN();
+
+  toast("Booking Cancelled","info");
+}
+
+/* PROFILE */
+
+function renderProfile(){
+
+  if(!cu) return;
+
+  let names = cu.name.split(" ");
+
+  let first = names[0] || "";
+  let last = names[1] || "";
+
+  document.getElementById('prof-av').textContent =
+    (first.charAt(0) + last.charAt(0)).toUpperCase();
+
+  document.getElementById('prof-nm').textContent = cu.name;
+
+  document.getElementById('prof-em').textContent = cu.email;
+
+  document.getElementById('prof-ph').textContent =
+    cu.phone || "Not Added";
+
+  document.getElementById('prof-joined').textContent =
+    "Member";
+
+  document.getElementById('prof-bk-count').textContent =
+    bookings.filter(b=>b.user===cu.email).length + " Bookings";
+
+  document.getElementById("ef-fn").value = first;
+  document.getElementById("ef-ln").value = last;
+  document.getElementById("ef-em").value = cu.email;
+  document.getElementById("ef-ph").value = cu.phone || "";
+}
+
+/* SAVE PROFILE */
+
+function saveProfile(e){
+
+  e.preventDefault();
+
+  const fn = document.getElementById("ef-fn").value;
+  const ln = document.getElementById("ef-ln").value;
+  const em = document.getElementById("ef-em").value;
+  const ph = document.getElementById("ef-ph").value;
+
+  cu.name = fn + " " + ln;
+  cu.email = em;
+  cu.phone = ph;
+
+  localStorage.setItem(
+    "se_current",
+    JSON.stringify(cu)
+  );
+
+  initDash();
+
+  toast("Profile Updated");
+}
+
+/* CHANGE PASSWORD */
+
+function changePw(e){
+
+  e.preventDefault();
+
+  const cur = document.getElementById("cp-c").value;
+  const nw = document.getElementById("cp-n").value;
+  const cf = document.getElementById("cp-cf").value;
+
+  if(nw.length < 8){
+    toast("Password must be 8+ chars","error");
+    return;
+  }
+
+  if(nw !== cf){
+    toast("Passwords do not match","error");
+    return;
+  }
+
+  toast("Password Updated");
+}
+
+/* STATS */
+
+function updateStatN(){
+
+  if(!cu) return;
+
+  const myBookings = bookings.filter(
+    b => b.user === cu.email
+  );
+
+  document.getElementById('stat-n').textContent =
+    myBookings.length;
+}
+
+/* AUTO LOGIN */
+
+const savedUser = localStorage.getItem("se_current");
+
+if(savedUser){
+
+  cu = JSON.parse(savedUser);
+
+  initDash();
+
+  show('scr-dash');
+}
+
+</script>
